@@ -1,0 +1,12 @@
+{
+    "status": "ready",
+    "defaultSeverity": "Critical",
+    "title": "IvParameterSpec: Parameters should follow constraints",
+    "type": "Vulnerability",
+    "quickfix": "partial",
+    "tags": [
+        "cognicrypt",
+        "ivparameterspec",
+        "constrainterror"
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "status": "ready",
+    "defaultSeverity": "Critical",
+    "title": "PKIXBuilderParameters: Missing required pre-conditions",
+    "type": "Vulnerability",
+    "quickfix": "infeasible",
+    "tags": [
+        "cognicrypt",
+        "pkixbuilderparameters",
+        "requiredpredicateerror"
+    ]
+}

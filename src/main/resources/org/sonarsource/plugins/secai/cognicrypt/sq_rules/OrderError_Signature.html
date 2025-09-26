@@ -1,0 +1,56 @@
+<h2>Why is this an issue?</h2>
+<p>An <b>OrderError</b> is reported when a cryptographic operation is not fully completed as expected (<b>IncompleteOperationError</b>) or executed in the wrong order (<b>TypestateError</b>). CrySL rules define a specific order of operations (e.g., an encryption process requires initialization before performing encryption, followed by finalization). If a required step is missing or in the wrong place, the cryptographic process may remain incomplete, potentially leading to unencrypted data, insecure partial outputs, or unexpected runtime failures. This error ensures that cryptographic workflows are executed in their entirety and in their intended sequence to maintain security.</p>
+<h2>How to fix it</h2>
+<p>At least one required step was left out.</p>
+<p>The correct and secure order of operations is defined as follows: <pre>OBJECTS
+	byte[] sign;
+	byte inputByte;
+	byte[] input;
+	byte[] output;
+	java.nio.ByteBuffer inputByteBuffer;
+	java.lang.String algorithm;
+	java.security.PrivateKey privateKey;
+	java.security.PublicKey publicKey;
+	java.security.cert.Certificate cert;
+	java.security.spec.AlgorithmParameterSpec params;
+	boolean verified;
+	int offset;
+	int len;
+EVENTS
+	g1: getInstance(algorithm);
+	g2: getInstance(algorithm, _);
+	Get := g1 | g2;
+
+	i1: initSign(privateKey);
+	i2: initSign(privateKey, _);
+	i3: initVerify(cert);
+	i4: initVerify(publicKey);
+	InitSign := i1 | i2;
+	InitVerify := i3 | i4;
+
+	u1: update(input);
+	u2: update(inputByte);
+	u3: update(input, offset, len);
+	u4: update(inputByteBuffer);
+	Update := u1 | u2 | u3 | u4;
+
+	s1: output = sign();
+	s2: sign(output, offset, len);
+	Sign := s1 | s2;
+
+	v1: verified = verify(sign);
+	v2: verified = verify(sign, offset, len);
+	Verify := v1 | v2;
+ORDER
+	Get, ((InitSign+, (Update+, Sign+)+ )+ | (InitVerify+, (Update*, Verify+)+ )+ )</pre></p>
+<h2>Resources</h2>
+<h3>Java Documentation</h3>
+<ul><li> <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/Signature">https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/Signature</a> </li></ul>
+
+<h3>Common Weakness Enumeration (CWE)</h3>
+<ul>
+    <li><a href="https://cwe.mitre.org/data/definitions/295.html">CWE-295: Improper Certificate Validation</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/325.html">CWE-325: Missing Cryptographic Step</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/327.html">CWE-327: Use of a Broken or Risky Cryptographic Algorithm</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/780.html">CWE-780: Use of RSA Algorithm without OAEP</a></li>
+</ul>

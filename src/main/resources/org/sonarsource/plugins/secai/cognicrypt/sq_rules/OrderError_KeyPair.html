@@ -1,0 +1,30 @@
+<h2>Why is this an issue?</h2>
+<p>An <b>OrderError</b> is reported when a cryptographic operation is not fully completed as expected (<b>IncompleteOperationError</b>) or executed in the wrong order (<b>TypestateError</b>). CrySL rules define a specific order of operations (e.g., an encryption process requires initialization before performing encryption, followed by finalization). If a required step is missing or in the wrong place, the cryptographic process may remain incomplete, potentially leading to unencrypted data, insecure partial outputs, or unexpected runtime failures. This error ensures that cryptographic workflows are executed in their entirety and in their intended sequence to maintain security.</p>
+<h2>How to fix it</h2>
+<p>At least one required step was left out.</p>
+<p>The correct and secure order of operations is defined as follows: <pre>OBJECTS
+	java.security.PrivateKey privateKey;
+	java.security.PublicKey publicKey;
+	java.security.PrivateKey retPrivateKey;
+	java.security.PublicKey retPublicKey;
+EVENTS
+	c1: KeyPair(publicKey, privateKey);
+	Con := c1;
+	
+	gpu1: retPublicKey = getPublic();
+	GetPubl := gpu1;
+	
+	gpr1: retPrivateKey = getPrivate();
+	GetPriv := gpr1;
+ORDER
+	Con, (GetPubl | GetPriv)*</pre></p>
+<h2>Resources</h2>
+<h3>Java Documentation</h3>
+<ul><li> <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/KeyPair">https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/KeyPair</a> </li></ul>
+
+<h3>Common Weakness Enumeration (CWE)</h3>
+<ul>
+    <li><a href="https://cwe.mitre.org/data/definitions/325.html">CWE-325: Missing Cryptographic Step</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/331.html">CWE-331: Insufficient Entropy</a></li>
+    <li><a href="https://cwe.mitre.org/data/definitions/338.html">CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)</a></li>
+</ul>

@@ -1,0 +1,88 @@
+<h2>Why is this an issue?</h2>
+<p>An <b>OrderError</b> is reported when a cryptographic operation is not fully completed as expected (<b>IncompleteOperationError</b>) or executed in the wrong order (<b>TypestateError</b>). CrySL rules define a specific order of operations (e.g., an encryption process requires initialization before performing encryption, followed by finalization). If a required step is missing or in the wrong place, the cryptographic process may remain incomplete, potentially leading to unencrypted data, insecure partial outputs, or unexpected runtime failures. This error ensures that cryptographic workflows are executed in their entirety and in their intended sequence to maintain security.</p>
+<h2>How to fix it</h2>
+<p>At least one required step was left out.</p>
+<p>The correct and secure order of operations is defined as follows: <pre>OBJECTS
+	java.lang.String transformation;
+	int encmode;
+	java.security.Key key;
+	java.security.cert.Certificate certificate;
+	java.security.spec.AlgorithmParameterSpec paramSpec;
+	java.security.AlgorithmParameters params;
+
+	int prePlainTextOffset;
+	int preCipherTextOffset;
+	int plainTextOffset;
+	int cipherTextOffset;
+	int aadOffset;
+
+	int prePlainTextLen;
+	int plainTextLen;
+	int aadLen;
+
+	byte[] prePlainText;
+	byte[] preCipherText;
+	java.nio.ByteBuffer prePlainTextByteBuffer;
+	java.nio.ByteBuffer preCipherTextByteBuffer;
+
+	byte[] plainText;
+	byte[] cipherText;
+	byte[] wrappedKeyBytes;
+	java.nio.ByteBuffer plainTextByteBuffer;
+	java.nio.ByteBuffer cipherTextByteBuffer;
+	
+	byte[] aadBytes;
+	java.nio.ByteBuffer aadByteBuffer;
+	
+	java.security.SecureRandom random;
+	
+	java.security.Key wrappedKey;
+EVENTS
+	g1: getInstance(transformation);
+	g2: getInstance(transformation, _);
+	Get := g1 | g2;
+
+	i1: init(encmode, certificate);
+	i2: init(encmode, certificate, random);
+	i3: init(encmode, key);
+	i4: init(encmode, key, paramSpec);
+	i5: init(encmode, key, params);
+	i6: init(encmode, key, paramSpec, random);
+	i7: init(encmode, key, params, random);
+	i8: init(encmode, key, random);
+	IWOIV := i1 | i2 | i3 | i8;
+	IWIV :=  i4 | i5 | i6 | i7;
+	Init := IWOIV | IWIV;
+
+	u1: preCipherText = update(prePlainText);
+	u2: preCipherText = update(prePlainText, prePlainTextOffset, prePlainTextLen);
+	u3: update(prePlainText, prePlainTextOffset, prePlainTextLen, preCipherText);
+	u4: update(prePlainText, prePlainTextOffset, prePlainTextLen, preCipherText, preCipherTextOffset);
+	u5: update(prePlainTextByteBuffer, preCipherTextByteBuffer);
+	Update := u1 | u2 | u3 | u4 | u5;
+	
+	ua1: updateAAD(aadBytes);
+	ua2: updateAAD(aadBytes, aadOffset, aadLen);
+	ua3: updateAAD(aadByteBuffer);
+	AADUpdate := ua1 | ua2 | ua3;
+	
+	f1: cipherText = doFinal();
+	f2: cipherText =  doFinal(plainText);
+	f3: doFinal(cipherText, cipherTextOffset);
+	f4: cipherText = doFinal(plainText, plainTextOffset, plainTextLen);
+	f5: doFinal(plainText, plainTextOffset, plainTextLen, cipherText);
+	f6: doFinal(plainText, plainTextOffset, plainTextLen, cipherText, cipherTextOffset);
+	f7: doFinal(plainTextByteBuffer, cipherTextByteBuffer);
+	FINWOU := f2 | f4 | f5 | f6 | f7;
+	DoFinal := FINWOU | f1 | f3;
+
+	wkb1: wrappedKeyBytes = wrap(wrappedKey);
+	WKB := wkb1;
+
+	iv1: getIV();
+	IV := iv1;
+ORDER
+	Get, Init+, AADUpdate*, WKB+ | (FINWOU | (Update+, DoFinal))+</pre></p>
+<h2>Resources</h2>
+<h3>Java Documentation</h3>
+<ul><li> <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/Cipher">https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/Cipher</a> </li></ul>

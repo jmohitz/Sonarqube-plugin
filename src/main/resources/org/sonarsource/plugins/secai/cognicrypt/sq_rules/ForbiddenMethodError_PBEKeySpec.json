@@ -1,0 +1,12 @@
+{
+    "status": "ready",
+    "defaultSeverity": "Critical",
+    "title": "PBEKeySpec: Insecure method call",
+    "type": "Vulnerability",
+    "quickfix": "targeted",
+    "tags": [
+        "cognicrypt",
+        "pbekeyspec",
+        "forbiddenmethoderror"
+    ]
+}

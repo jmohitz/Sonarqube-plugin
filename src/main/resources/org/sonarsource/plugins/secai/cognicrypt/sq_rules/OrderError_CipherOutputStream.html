@@ -1,0 +1,27 @@
+<h2>Why is this an issue?</h2>
+<p>An <b>OrderError</b> is reported when a cryptographic operation is not fully completed as expected (<b>IncompleteOperationError</b>) or executed in the wrong order (<b>TypestateError</b>). CrySL rules define a specific order of operations (e.g., an encryption process requires initialization before performing encryption, followed by finalization). If a required step is missing or in the wrong place, the cryptographic process may remain incomplete, potentially leading to unencrypted data, insecure partial outputs, or unexpected runtime failures. This error ensures that cryptographic workflows are executed in their entirety and in their intended sequence to maintain security.</p>
+<h2>How to fix it</h2>
+<p>At least one required step was left out.</p>
+<p>The correct and secure order of operations is defined as follows: <pre>OBJECTS
+	java.io.OutputStream outputStream;
+	javax.crypto.Cipher cipher;
+	byte[] data;
+	int offset;
+	int len;
+	int specifiedByte;
+EVENTS
+	c1: CipherOutputStream(outputStream, cipher);
+	Con := c1;
+	
+	w1: write(specifiedByte);
+	w2: write(data);
+	w3: write(data, offset, len);
+	Write := w1 | w2 | w3;
+	
+	cl1: close();
+	Close := cl1;
+ORDER
+	Con, Write+, Close</pre></p>
+<h2>Resources</h2>
+<h3>Java Documentation</h3>
+<ul><li> <a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/CipherOutputStream">https://docs.oracle.com/en/java/javase/17/docs/api/java.base/javax/crypto/CipherOutputStream</a> </li></ul>
